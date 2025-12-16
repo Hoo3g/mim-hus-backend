@@ -1,0 +1,121 @@
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: company-service-search
+              uri: ${services.user.url}
+              predicates:
+                - Path=/api/v1/companys/search
+                - Method=GET
+              filters:
+                - StripPrefix=0
+                - AuthenticationFilter
+                - name: AuthorizationFilter
+                  args:
+                    requiredRoles: ROLE_ADMIN
+                    resource: company
+                    action: read
+                - name: CircuitBreaker
+                  args:
+                    name: companyServiceCircuitBreaker
+                    fallbackUri: forward:/fallback/companys
+
+            # Create company (requires authentication)
+            - id: company-service-create
+              uri: ${services.user.url}
+              predicates:
+                - Path=/api/v1/companys
+                - Method=POST
+              filters:
+                - StripPrefix=0
+                - AuthenticationFilter
+                - name: AuthorizationFilter
+                  args:
+                    requiredRoles: ROLE_COMPANY,ROLE_ADMIN
+                    resource: company
+                    action: create
+                - name: CircuitBreaker
+                  args:
+                    name: companyServiceCircuitBreaker
+                    fallbackUri: forward:/fallback/companys
+
+            # Get company profile
+            - id: company-service-get
+              uri: ${services.user.url}
+              predicates:
+                - Path=/api/v1/companys/{companyId}
+                - Method=GET
+              filters:
+                - StripPrefix=0
+                - AuthenticationFilter
+                - name: AuthorizationFilter
+                  args:
+                    requiredRoles: ROLE_COMPANY,ROLE_ADMIN
+                    resource: company
+                    action: read
+                    checkOwnership: true
+                - name: CircuitBreaker
+                  args:
+                    name: companyServiceCircuitBreaker
+                    fallbackUri: forward:/fallback/companys
+
+            # Update company
+            - id: company-service-update
+              uri: ${services.user.url}
+              predicates:
+                - Path=/api/v1/companys/{companyId}
+                - Method=PUT
+              filters:
+                - StripPrefix=0
+                - AuthenticationFilter
+                - name: AuthorizationFilter
+                  args:
+                    requiredRoles: ROLE_COMPANY,ROLE_ADMIN
+                    resource: company
+                    action: update
+                    checkOwnership: true
+                - name: CircuitBreaker
+                  args:
+                    name: companyServiceCircuitBreaker
+                    fallbackUri: forward:/fallback/companys
+
+            # Delete company (admin only)
+            - id: company-service-delete
+              uri: ${services.user.url}
+              predicates:
+                - Path=/api/v1/companys/{companyId}
+                - Method=DELETE
+              filters:
+                - StripPrefix=0
+                - AuthenticationFilter
+                - name: AuthorizationFilter
+                  args:
+                    requiredRoles: ROLE_ADMIN
+                    resource: company
+                    action: delete
+                - name: CircuitBreaker
+                  args:
+                    name: companyServiceCircuitBreaker
+                    fallbackUri: forward:/fallback/companys
+
+            # Partial update (PATCH) - only owner or admin
+            - id: company-service-patch
+              uri: ${services.user.url}
+              predicates:
+                - Path=/api/v1/companys/{companyId}/**
+                - Method=PATCH
+              filters:
+                - StripPrefix=0
+                - AuthenticationFilter
+                - name: AuthorizationFilter
+                  args:
+                    requiredRoles: ROLE_COMPANY,ROLE_ADMIN
+                    resource: company
+                    action: update
+                    checkOwnership: true
+                - name: CircuitBreaker
+                  args:
+                    name: companyServiceCircuitBreaker
+                    fallbackUri: forward:/fallback/companys

@@ -1,0 +1,12 @@
+services:
+  authentication:
+    url: http://localhost:8081
+    validateEndpoint: /api/auth/validate
+
+  authorization:
+    url: http://localhost:8082
+    checkEndpoint: /api/authorization/check
+
+  user:
+    url: http://localhost:8083
+    healthEndpoint: /actuator/health

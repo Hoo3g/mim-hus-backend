@@ -1,0 +1,109 @@
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: student-service-public
+              uri: ${services.user.url}
+              predicates:
+                - Path=/api/v1/students/search,/api/v1/students/featured,/api/v1/students/{studentId}
+                - Method=GET
+              filters:
+                - StripPrefix=0
+                - name: CircuitBreaker
+                  args:
+                    name: studentServiceCircuitBreaker
+                    fallbackUri: forward:/fallback/students
+
+            - id: student-service-create
+              uri: ${services.user.url}
+              predicates:
+                - Path=/api/v1/students
+                - Method=POST
+              filters:
+                - StripPrefix=0
+                - AuthenticationFilter
+                - name: AuthorizationFilter
+                  args:
+                    requiredRoles: ROLE_STUDENT,ROLE_ADMIN
+                    resource: student
+                    action: create
+                - name: CircuitBreaker
+                  args:
+                    name: studentServiceCircuitBreaker
+                    fallbackUri: forward:/fallback/students
+
+            - id: student-service-update
+              uri: ${services.user.url}
+              predicates:
+                - Path=/api/v1/students/{studentId}
+                - Method=PUT
+              filters:
+                - StripPrefix=0
+                - AuthenticationFilter
+                - name: AuthorizationFilter
+                  args:
+                    requiredRoles: ROLE_STUDENT,ROLE_ADMIN
+                    resource: student
+                    action: update
+                    checkOwnership: true
+                - name: CircuitBreaker
+                  args:
+                    name: studentServiceCircuitBreaker
+                    fallbackUri: forward:/fallback/students
+
+            - id: student-service-delete
+              uri: ${services.user.url}
+              predicates:
+                - Path=/api/v1/students/{studentId}
+                - Method=DELETE
+              filters:
+                - StripPrefix=0
+                - AuthenticationFilter
+                - name: AuthorizationFilter
+                  args:
+                    requiredRoles: ROLE_ADMIN
+                    resource: student
+                    action: delete
+                - name: CircuitBreaker
+                  args:
+                    name: studentServiceCircuitBreaker
+                    fallbackUri: forward:/fallback/students
+
+            - id: student-service-patch
+              uri: ${services.user.url}
+              predicates:
+                - Path=/api/v1/students/{studentId}/**
+                - Method=PATCH
+              filters:
+                - StripPrefix=0
+                - AuthenticationFilter
+                - name: AuthorizationFilter
+                  args:
+                    requiredRoles: ROLE_STUDENT,ROLE_ADMIN
+                    resource: student
+                    action: update
+                    checkOwnership: true
+                - name: CircuitBreaker
+                  args:
+                    name: studentServiceCircuitBreaker
+                    fallbackUri: forward:/fallback/students
+
+            - id: student-service-subjects
+              uri: ${services.user.url}
+              predicates:
+                - Path=/api/v1/students/{studentId}/subjects/**
+              filters:
+                - StripPrefix=0
+                - AuthenticationFilter
+                - name: AuthorizationFilter
+                  args:
+                    requiredRoles: ROLE_STUDENT,ROLE_ADMIN
+                    resource: student
+                    action: update
+                    checkOwnership: true
+                - name: CircuitBreaker
+                  args:
+                    name: studentServiceCircuitBreaker
+                    fallbackUri: forward:/fallback/students

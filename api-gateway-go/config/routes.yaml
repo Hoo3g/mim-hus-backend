@@ -1,0 +1,472 @@
+routes:
+  # Authentication Service
+  - path: /api/v1/auth
+    routes:
+      # Public routes
+      - path: /register
+        method: POST
+        service: authentication
+        public: true
+        rateLimit: 10/minute
+        
+      - path: /login
+        method: POST
+        service: authentication
+        public: true
+        rateLimit: 20/minute
+        
+      - path: /refresh
+        method: POST
+        service: authentication
+        public: true
+        
+      - path: /forgot-password
+        method: POST
+        service: authentication
+        public: true
+        rateLimit: 5/minute
+        
+      - path: /reset-password
+        method: POST
+        service: authentication
+        public: true
+        
+      - path: /verify-email
+        method: GET
+        service: authentication
+        public: true
+        
+      # Protected routes
+      - path: /logout
+        method: POST
+        service: authentication
+        auth: true
+        
+      - path: /change-password
+        method: POST
+        service: authentication
+        auth: true
+        
+      - path: /me
+        method: GET
+        service: authentication
+        auth: true
+
+  # Authorization Service - Admin only
+  - path: /api/v1/roles
+    auth: true
+    roles: [ROLE_ADMIN]
+    service: authorization
+    routes:
+      - path: ""
+        method: GET
+      - path: ""
+        method: POST
+      - path: /:roleId
+        method: PUT
+      - path: /:roleId
+        method: DELETE
+
+  - path: /api/v1/user-roles
+    auth: true
+    roles: [ROLE_ADMIN]
+    service: authorization
+    routes:
+      - path: /assign
+        method: POST
+      - path: /add-to-users
+        method: POST
+      - path: /roles/:userId
+        method: GET
+      - path: /remove
+        method: DELETE
+      - path: /check
+        method: GET
+
+  - path: /api/v1/permissions
+    auth: true
+    roles: [ROLE_ADMIN]
+    service: authorization
+    routes:
+      - path: /grant
+        method: POST
+      - path: /revoke
+        method: DELETE
+      - path: /role/:roleId
+        method: GET
+      - path: /policies
+        method: GET
+
+  # User Service
+  - path: /api/v1/students
+    routes:
+      # Public
+      - path: ""
+        method: GET
+        service: user
+        public: true
+      - path: /search
+        method: GET
+        service: user
+        public: true
+      - path: /featured
+        method: GET
+        service: user
+        public: true
+      - path: /:id
+        method: GET
+        service: user
+        public: true
+      
+      # Protected
+      - path: ""
+        method: POST
+        service: user
+        auth: true
+        roles: [ROLE_STUDENT, ROLE_ADMIN]
+      - path: /:id
+        method: PUT
+        service: user
+        auth: true
+        roles: [ROLE_STUDENT, ROLE_ADMIN]
+      - path: /:id
+        method: PATCH
+        service: user
+        auth: true
+        roles: [ROLE_STUDENT, ROLE_ADMIN]
+      - path: /:id
+        method: DELETE
+        service: user
+        auth: true
+        roles: [ROLE_ADMIN]
+
+  - path: /api/v1/companys
+    auth: true
+    service: user
+    routes:
+      - path: ""
+        method: GET
+        roles: [ROLE_ADMIN]
+      - path: /:id
+        method: GET
+        roles: [ROLE_COMPANY, ROLE_ADMIN]
+      - path: ""
+        method: POST
+        roles: [ROLE_COMPANY, ROLE_ADMIN]
+      - path: /:id
+        method: PUT
+        roles: [ROLE_COMPANY, ROLE_ADMIN]
+      - path: /:id
+        method: DELETE
+        roles: [ROLE_ADMIN]
+
+  - path: /api/v1/students
+    auth: true
+    service: user
+    routes:
+      - path: ""
+        method: GET
+        roles: [ROLE_ADMIN]
+      - path: /:id
+        method: GET
+        roles: [ROLE_STUDENT, ROLE_COMPANY, ROLE_ADMIN]
+      - path: /:id
+        method: PUT
+        roles: [ROLE_STUDENT, ROLE_COMPANY, ROLE_ADMIN]
+
+  - path: /api/v1/users
+    auth: true
+    service: user
+    routes:
+      - path: /me
+        method: GET
+      - path: /me
+        method: PUT
+      - path: /:id
+        method: GET
+        roles: [ROLE_ADMIN]
+
+  # Classroom Service
+  - path: /api/v1/classrooms
+    service: classroom
+    circuitBreaker: true
+    routes:
+      # Public
+      - path: ""
+        method: GET
+        public: true
+      - path: /featured
+        method: GET
+        public: true
+      - path: /categories
+        method: GET
+        public: true
+      - path: /:id
+        method: GET
+        public: true
+      
+      # Protected - Create/Update
+      - path: ""
+        method: POST
+        auth: true
+        roles: [ROLE_STUDENT, ROLE_ADMIN]
+      - path: /:id
+        method: PUT
+        auth: true
+        roles: [ROLE_STUDENT, ROLE_ADMIN]
+      - path: /:id
+        method: PATCH
+        auth: true
+        roles: [ROLE_STUDENT, ROLE_ADMIN]
+      - path: /:id
+        method: DELETE
+        auth: true
+        roles: [ROLE_STUDENT, ROLE_ADMIN]
+      - path: /:id/publish
+        method: POST
+        auth: true
+        roles: [ROLE_STUDENT, ROLE_ADMIN]
+      - path: /:id/settings
+        method: GET
+        auth: true
+        roles: [ROLE_STUDENT, ROLE_ADMIN]
+      - path: /:id/settings
+        method: PUT
+        auth: true
+        roles: [ROLE_STUDENT, ROLE_ADMIN]
+
+  # Student Dashboard
+  - path: /api/v1/student
+    auth: true
+    roles: [ROLE_STUDENT, ROLE_ADMIN]
+    routes:
+      - path: /classrooms
+        method: GET
+        service: classroom
+      - path: /classrooms/:id/students
+        method: GET
+        service: enrollment
+
+  # Content/Lessons
+  - path: /api/v1/classrooms/:id/lessons
+    service: content
+    routes:
+      - path: ""
+        method: GET
+        public: true
+      - path: /:lessonId
+        method: GET
+        auth: true
+        roles: [ROLE_STUDENT, ROLE_STUDENT, ROLE_ADMIN]
+      - path: /:lessonId/video
+        method: GET
+        auth: true
+        roles: [ROLE_STUDENT, ROLE_STUDENT, ROLE_ADMIN]
+        stream: true
+      - path: ""
+        method: POST
+        auth: true
+        roles: [ROLE_STUDENT, ROLE_ADMIN]
+      - path: /:lessonId
+        method: PUT
+        auth: true
+        roles: [ROLE_STUDENT, ROLE_ADMIN]
+      - path: /:lessonId
+        method: DELETE
+        auth: true
+        roles: [ROLE_STUDENT, ROLE_ADMIN]
+      - path: /:lessonId/upload
+        method: POST
+        auth: true
+        roles: [ROLE_STUDENT, ROLE_ADMIN]
+        upload: true
+        maxFileSize: 500MB
+
+  # Quiz Service
+  - path: /api/v1/classrooms/:id/quizzes
+    auth: true
+    service: quiz
+    routes:
+      - path: ""
+        method: GET
+        roles: [ROLE_STUDENT, ROLE_STUDENT, ROLE_ADMIN]
+      - path: /:quizId
+        method: GET
+        roles: [ROLE_STUDENT, ROLE_STUDENT, ROLE_ADMIN]
+      - path: /:quizId/submit
+        method: POST
+        roles: [ROLE_STUDENT]
+      - path: /:quizId/results
+        method: GET
+        roles: [ROLE_STUDENT, ROLE_STUDENT, ROLE_ADMIN]
+      - path: ""
+        method: POST
+        roles: [ROLE_STUDENT, ROLE_ADMIN]
+      - path: /:quizId
+        method: PUT
+        roles: [ROLE_STUDENT, ROLE_ADMIN]
+      - path: /:quizId
+        method: DELETE
+        roles: [ROLE_STUDENT, ROLE_ADMIN]
+      - path: /:quizId/analytics
+        method: GET
+        roles: [ROLE_STUDENT, ROLE_ADMIN]
+
+  # Enrollment Service
+  - path: /api/v1/classrooms/:id/enroll
+    method: POST
+    service: enrollment
+    auth: true
+    roles: [ROLE_STUDENT, ROLE_COMPANY]
+
+  - path: /api/v1/enrollments
+    auth: true
+    service: enrollment
+    routes:
+      - path: ""
+        method: GET
+      - path: /:id
+        method: GET
+
+  # Payment Service
+  - path: /api/v1/payments
+    routes:
+      # Public - Callbacks
+      - path: /callback
+        method: GET
+        service: payment
+        public: true
+      - path: /callback
+        method: POST
+        service: payment
+        public: true
+      - path: /callback/vnpay
+        method: GET
+        service: payment
+        public: true
+      - path: /callback/momo
+        method: POST
+        service: payment
+        public: true
+      
+      # Protected
+      - path: /checkout
+        method: POST
+        service: payment
+        auth: true
+        roles: [ROLE_STUDENT, ROLE_COMPANY]
+      - path: /history
+        method: GET
+        service: payment
+        auth: true
+      - path: /:id
+        method: GET
+        service: payment
+        auth: true
+
+  - path: /api/v1/orders
+    auth: true
+    service: order
+    routes:
+      - path: ""
+        method: GET
+      - path: /:id
+        method: GET
+      - path: ""
+        method: POST
+
+  # Payout Service
+  - path: /api/v1/student
+    auth: true
+    roles: [ROLE_STUDENT]
+    service: payout
+    routes:
+      - path: /earnings
+        method: GET
+      - path: /earnings/history
+        method: GET
+      - path: /payouts
+        method: GET
+      - path: /bank-account
+        method: GET
+      - path: /bank-account
+        method: PUT
+
+  - path: /api/v1/admin/payouts
+    auth: true
+    roles: [ROLE_ADMIN]
+    service: payout
+    routes:
+      - path: ""
+        method: GET
+      - path: ""
+        method: POST
+      - path: /:id/approve
+        method: POST
+      - path: /:id/reject
+        method: POST
+
+  # Storage/Upload Service
+  - path: /api/v1/upload
+    auth: true
+    service: storage
+    routes:
+      - path: /video
+        method: POST
+        roles: [ROLE_STUDENT, ROLE_ADMIN]
+        upload: true
+        maxFileSize: 500MB
+      - path: /document
+        method: POST
+        roles: [ROLE_STUDENT, ROLE_ADMIN]
+        upload: true
+        maxFileSize: 50MB
+      - path: /image
+        method: POST
+        upload: true
+        maxFileSize: 10MB
+
+  # Notification Service
+  - path: /api/v1/notifications
+    auth: true
+    service: notification
+    routes:
+      - path: ""
+        method: GET
+      - path: /:id
+        method: GET
+      - path: /:id/read
+        method: PUT
+      - path: /read-all
+        method: PUT
+      - path: /:id
+        method: DELETE
+      - path: /preferences
+        method: GET
+      - path: /preferences
+        method: PUT
+
+  # Analytics Service
+  - path: /api/v1/student/analytics
+    auth: true
+    roles: [ROLE_STUDENT]
+    service: analytics
+    routes:
+      - path: ""
+        method: GET
+      - path: /revenue
+        method: GET
+
+  - path: /api/v1/admin/analytics
+    auth: true
+    roles: [ROLE_ADMIN]
+    service: analytics
+    routes:
+      - path: ""
+        method: GET
+      - path: /users
+        method: GET
+      - path: /revenue
+        method: GET
+      - path: /classrooms
+        method: GET

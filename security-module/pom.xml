@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project>
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.mim-hus</groupId>
+        <artifactId>mim-hus-backend</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>security-module</artifactId>
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>authentication</module>
+        <module>authorization</module>
+    </modules>
+</project>

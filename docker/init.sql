@@ -1,0 +1,7 @@
+CREATE SCHEMA IF NOT EXISTS data;
+
+CREATE DATABASE orderdb;
+CREATE DATABASE authenticationdb;
+CREATE DATABASE authorizationdb;
+CREATE DATABASE notificationdb;
+CREATE DATABASE userdb;

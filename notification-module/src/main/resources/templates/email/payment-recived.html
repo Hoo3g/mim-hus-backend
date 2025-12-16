@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Thanh toán thành công</title>
+</head>
+<body style="font-family: Arial; background: #f0f4ff; padding: 20px;">
+<div style="max-width: 600px; margin: auto; background: white; border-radius: 12px; overflow: hidden;">
+    <div style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; text-align: center; padding: 30px;">
+        <h1>💳 Thanh toán thành công</h1>
+    </div>
+    <div style="padding: 30px; text-align: center;">
+        <p>Số tiền:</p>
+        <h2 style="color: #1e3a8a;">{{amount}} VNĐ</h2>
+        <p>Mã giao dịch: <strong>{{transactionId}}</strong></p>
+        <p style="margin-top: 20px;">Cảm ơn bạn đã sử dụng dịch vụ Student Center!</p>
+    </div>
+</div>
+</body>
+</html>
+
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        .container { max-width: 600px; margin: 0 auto; background: white; }
+        .header { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+                 padding: 40px; text-align: center; color: white; }
+        .payment-box { background: #dbeafe; padding: 25px; border-radius: 12px;
+                      text-align: center; margin: 20px 0; }
+        .amount { font-size: 36px; font-weight: bold; color: #1e40af; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>💳 Thanh toán thành công</h1>
+    </div>
+    <div class="content">
+        <div class="payment-box">
+            <p>Số tiền</p>
+            <div class="amount">{{amount}} VNĐ</div>
+            <p>Mã giao dịch: {{transactionId}}</p>
+        </div>
+        <p>Cảm ơn bạn đã sử dụng dịch vụ!</p>
+    </div>
+</div>
+</body>
+</html>

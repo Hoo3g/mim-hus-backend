@@ -1,0 +1,12 @@
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: authentication-service
+              uri: ${services.authentication.url}
+              predicates:
+                - Path=/api/v1/auth/**
+              filters:
+                - StripPrefix=1

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Mã xác thực OTP</title>
+</head>
+<body style="font-family: 'Segoe UI', sans-serif; background: #f0f0f0; padding: 20px;">
+<div style="max-width: 500px; margin: auto; background: white; border-radius: 12px; overflow: hidden;">
+    <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; text-align: center; padding: 30px;">
+        <h2>🔐 Mã xác thực OTP</h2>
+    </div>
+    <div style="padding: 30px; text-align: center;">
+        <p>Vui lòng sử dụng mã dưới đây để xác thực:</p>
+        <div style="font-size: 36px; font-weight: bold; color: #667eea; letter-spacing: 10px;">
+            {{otpCode}}
+        </div>
+        <p style="color: #999;">Có hiệu lực trong {{expiryMinutes}} phút</p>
+        <hr style="margin: 30px 0;">
+        <p style="font-size: 13px; color: #888; text-align: left;">
+            ⚠️ <strong>Lưu ý:</strong> Không chia sẻ mã này với bất kỳ ai. Student Center sẽ không yêu cầu mã qua điện thoại.
+        </p>
+    </div>
+    <div style="background: #f8f9fa; text-align: center; padding: 20px; font-size: 12px; color: #777;">
+        © 2024 Student Center. All rights reserved.
+    </div>
+</div>
+</body>
+</html>
